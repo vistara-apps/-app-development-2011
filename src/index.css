@@ -3,16 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --color-bg: hsl(0, 0%, 98%);
-  --color-accent: hsl(130, 70%, 50%);
-  --color-primary: hsl(210, 70%, 50%);
-  --color-surface: hsl(0, 0%, 100%);
-  --color-text-primary: hsl(210, 15%, 15%);
-  --color-text-secondary: hsl(210, 15%, 40%);
+  --color-primary: 210, 70%, 50%;
+  --color-accent: 130, 70%, 50%;
+  --color-text-primary: 210, 15%, 15%;
+  --color-text-secondary: 210, 15%, 40%;
+  --color-surface: 0, 0%, 100%;
+  --color-bg: 0, 0%, 98%;
+  
   --radius-lg: 12px;
   --radius-md: 8px;
   --radius-sm: 4px;
-  --shadow-card: 0 4px 12px rgba(0,0,0,0.08);
+  
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
@@ -21,25 +22,20 @@
 }
 
 body {
-  font-family: system-ui, -apple-system, sans-serif;
-  background-color: var(--color-bg);
-  color: var(--color-text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@layer components {
-  .text-body {
-    @apply text-base leading-7;
-  }
-  
-  .text-caption {
-    @apply text-sm text-textSecondary;
-  }
-  
-  .text-display {
-    @apply text-5xl font-bold;
-  }
-  
-  .text-headline {
-    @apply text-2xl font-semibold;
-  }
+.gradient-bg {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }

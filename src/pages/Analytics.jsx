@@ -1,288 +1,345 @@
-import React, { useState } from "react"
+import React, { useState } from 'react'
+import { useData } from '../contexts/DataContext'
+import { useAuth } from '../contexts/AuthContext'
+import Layout from '../components/Layout'
+import Card from '../components/ui/Card'
 import { 
   TrendingUp, 
+  TrendingDown, 
   Clock, 
-  MapPin, 
+  MapPin,
   Truck,
+  DollarSign,
+  BarChart3,
   Calendar,
-  Download
-} from "lucide-react"
-import { 
-  LineChart, 
-  Line, 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell
-} from "recharts"
-import { Card, CardHeader, CardContent } from "../components/ui/Card"
-import { Button } from "../components/ui/Button"
-import { useApp } from "../contexts/AppContext"
-import { mockAnalytics } from "../data/mockData"
-import { formatDistance, formatDuration } from "../lib/utils"
+  Filter
+} from 'lucide-react'
 
-function MetricCard({ title, value, subtitle, icon: Icon, trend }) {
-  return (
-    <Card elevated>
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-caption">{title}</p>
-            <p className="text-2xl font-bold">{value}</p>
-            {subtitle && <p className="text-caption">{subtitle}</p>}
-          </div>
-          <div className="flex flex-col items-center space-y-2">
-            <Icon className="h-8 w-8 text-primary" />
-            {trend && (
-              <div className="flex items-center text-sm text-accent">
-                <TrendingUp className="h-4 w-4 mr-1" />
-                {trend}
-              </div>
-            )}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
+const Analytics = () => {
+  const { user } = useAuth()
+  const { analytics, jobs } = useData()
+  const [timeRange, setTimeRange] = useState('week')
 
-function DeliveryTrendsChart({ data }) {
-  return (
-    <Card elevated>
-      <CardHeader>
-        <h3 className="text-headline">Delivery Trends</h3>
-        <p className="text-caption">Daily performance over the last week</p>
-      </CardHeader>
-      <CardContent>
-        <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis 
-              dataKey="date" 
-              tickFormatter={(date) => new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-            />
-            <YAxis />
-            <Tooltip 
-              labelFormatter={(date) => new Date(date).toLocaleDateString()}
-              formatter={(value, name) => {
-                if (name === "distance") return [formatDistance(value * 1000), "Distance"]
-                if (name === "duration") return [formatDuration(value), "Duration"]
-                return [value, name.charAt(0).toUpperCase() + name.slice(1)]
-              }}
-            />
-            <Line 
-              type="monotone" 
-              dataKey="deliveries" 
-              stroke="hsl(210, 70%, 50%)" 
-              strokeWidth={2}
-              name="deliveries"
-            />
-            <Line 
-              type="monotone" 
-              dataKey="distance" 
-              stroke="hsl(130, 70%, 50%)" 
-              strokeWidth={2}
-              name="distance"
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </CardContent>
-    </Card>
-  )
-}
+  const performanceMetrics = [
+    {
+      title: 'Total Deliveries',
+      value: analytics.totalDeliveries,
+      change: '+12%',
+      trend: 'up',
+      icon: Truck,
+      color: 'text-blue-600',
+      bgColor: 'bg-blue-50'
+    },
+    {
+      title: 'On-Time Delivery',
+      value: `${analytics.onTimePercentage}%`,
+      change: '+3%',
+      trend: 'up',
+      icon: Clock,
+      color: 'text-green-600',
+      bgColor: 'bg-green-50'
+    },
+    {
+      title: 'Avg. Time per Stop',
+      value: `${analytics.averageTimePerStop}m`,
+      change: '-5%',
+      trend: 'down',
+      icon: BarChart3,
+      color: 'text-orange-600',
+      bgColor: 'bg-orange-50'
+    },
+    {
+      title: 'Total Distance',
+      value: `${analytics.totalDistance} mi`,
+      change: '+8%',
+      trend: 'up',
+      icon: MapPin,
+      color: 'text-purple-600',
+      bgColor: 'bg-purple-50'
+    },
+    {
+      title: 'Fuel Efficiency',
+      value: '23.5 mpg',
+      change: '+2%',
+      trend: 'up',
+      icon: DollarSign,
+      color: 'text-indigo-600',
+      bgColor: 'bg-indigo-50'
+    },
+    {
+      title: 'Customer Rating',
+      value: '4.8/5',
+      change: '+0.2',
+      trend: 'up',
+      icon: TrendingUp,
+      color: 'text-pink-600',
+      bgColor: 'bg-pink-50'
+    }
+  ]
 
-function PerformanceChart({ data }) {
-  const chartData = [
-    { name: "On Time", value: 89, color: "hsl(130, 70%, 50%)" },
-    { name: "Delayed", value: 11, color: "hsl(0, 70%, 50%)" }
+  const weeklyData = [
+    { day: 'Mon', deliveries: 12, onTime: 92 },
+    { day: 'Tue', deliveries: 15, onTime: 88 },
+    { day: 'Wed', deliveries: 18, onTime: 95 },
+    { day: 'Thu', deliveries: 14, onTime: 91 },
+    { day: 'Fri', deliveries: 22, onTime: 89 },
+    { day: 'Sat', deliveries: 16, onTime: 94 },
+    { day: 'Sun', deliveries: 8, onTime: 96 }
+  ]
+
+  const topRoutes = [
+    { route: 'Downtown Circuit', deliveries: 45, avgTime: '2.3h', efficiency: '94%' },
+    { route: 'Suburban Loop', deliveries: 32, avgTime: '3.1h', efficiency: '87%' },
+    { route: 'Industrial Zone', deliveries: 28, avgTime: '2.8h', efficiency: '91%' },
+    { route: 'Residential North', deliveries: 24, avgTime: '2.5h', efficiency: '89%' },
+    { route: 'Commercial District', deliveries: 19, avgTime: '2.0h', efficiency: '96%' }
   ]
 
   return (
-    <Card elevated>
-      <CardHeader>
-        <h3 className="text-headline">On-Time Performance</h3>
-        <p className="text-caption">Delivery punctuality this week</p>
-      </CardHeader>
-      <CardContent>
-        <div className="flex items-center justify-center">
-          <ResponsiveContainer width="100%" height={200}>
-            <PieChart>
-              <Pie
-                data={chartData}
-                cx="50%"
-                cy="50%"
-                innerRadius={40}
-                outerRadius={80}
-                dataKey="value"
-                label={({ name, value }) => `${name}: ${value}%`}
+    <Layout>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-textPrimary">Analytics Dashboard</h1>
+            <p className="text-textSecondary mt-1">
+              Track performance metrics and optimize your delivery operations
+            </p>
+          </div>
+          <div className="mt-4 sm:mt-0 flex items-center space-x-3">
+            <div className="flex items-center space-x-2">
+              <Calendar className="h-4 w-4 text-gray-400" />
+              <select
+                value={timeRange}
+                onChange={(e) => setTimeRange(e.target.value)}
+                className="h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               >
-                {chartData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip formatter={(value) => [`${value}%`, ""]} />
-            </PieChart>
-          </ResponsiveContainer>
+                <option value="day">Today</option>
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+                <option value="quarter">This Quarter</option>
+              </select>
+            </div>
+          </div>
         </div>
-      </CardContent>
-    </Card>
-  )
-}
 
-function EfficiencyChart({ data }) {
-  return (
-    <Card elevated>
-      <CardHeader>
-        <h3 className="text-headline">Weekly Efficiency</h3>
-        <p className="text-caption">Average time per delivery</p>
-      </CardHeader>
-      <CardContent>
-        <ResponsiveContainer width="100%" height={250}>
-          <BarChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis 
-              dataKey="date" 
-              tickFormatter={(date) => new Date(date).toLocaleDateString('en-US', { weekday: 'short' })}
-            />
-            <YAxis />
-            <Tooltip 
-              labelFormatter={(date) => new Date(date).toLocaleDateString()}
-              formatter={(value) => [formatDuration(value / data.find(d => d.date === date)?.deliveries || 1), "Avg Time"]}
-            />
-            <Bar 
-              dataKey="duration" 
-              fill="hsl(210, 70%, 50%)"
-              radius={[4, 4, 0, 0]}
-            />
-          </BarChart>
-        </ResponsiveContainer>
-      </CardContent>
-    </Card>
-  )
-}
-
-export function Analytics() {
-  const { state } = useApp()
-  const { deliveryJobs, routes, currentUser } = state
-  const [timeRange, setTimeRange] = useState("week")
-
-  // Calculate analytics from actual data
-  const userJobs = deliveryJobs.filter(job => job.assignedDriverId === currentUser.userId)
-  const completedJobs = userJobs.filter(job => job.status === "completed")
-  const totalDistance = routes.reduce((sum, route) => sum + route.distance, 0)
-  const completionRate = userJobs.length > 0 ? (completedJobs.length / userJobs.length) * 100 : 0
-
-  return (
-    <div className="p-6 space-y-6 max-w-6xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
-        <div>
-          <h1 className="text-display">Analytics</h1>
-          <p className="text-caption">Track performance and optimize operations</p>
+        {/* Performance Metrics */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {performanceMetrics.map((metric, index) => {
+            const Icon = metric.icon
+            const TrendIcon = metric.trend === 'up' ? TrendingUp : TrendingDown
+            const trendColor = metric.trend === 'up' ? 'text-green-600' : 'text-red-600'
+            
+            return (
+              <Card key={index} variant="elevated" className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className={`p-3 rounded-lg ${metric.bgColor}`}>
+                    <Icon className={`h-6 w-6 ${metric.color}`} />
+                  </div>
+                  <div className={`flex items-center space-x-1 ${trendColor}`}>
+                    <TrendIcon className="h-4 w-4" />
+                    <span className="text-sm font-medium">{metric.change}</span>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-textSecondary mb-1">{metric.title}</p>
+                  <p className="text-2xl font-bold text-textPrimary">{metric.value}</p>
+                </div>
+              </Card>
+            )
+          })}
         </div>
-        <div className="flex space-x-3">
-          <select
-            value={timeRange}
-            onChange={(e) => setTimeRange(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md bg-surface"
-          >
-            <option value="week">This Week</option>
-            <option value="month">This Month</option>
-            <option value="quarter">This Quarter</option>
-          </select>
-          <Button variant="outline">
-            <Download className="h-4 w-4 mr-2" />
-            Export
-          </Button>
-        </div>
-      </div>
 
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Total Deliveries"
-          value={completedJobs.length}
-          subtitle="This week"
-          icon={Truck}
-          trend="+12%"
-        />
-        <MetricCard
-          title="Completion Rate"
-          value={`${completionRate.toFixed(1)}%`}
-          subtitle="Success rate"
-          icon={TrendingUp}
-          trend="+5%"
-        />
-        <MetricCard
-          title="Avg. Time/Stop"
-          value={formatDuration(mockAnalytics.averageTimePerStop)}
-          subtitle="Per delivery"
-          icon={Clock}
-          trend="-8%"
-        />
-        <MetricCard
-          title="Total Distance"
-          value={formatDistance(totalDistance * 1000)}
-          subtitle="This week"
-          icon={MapPin}
-          trend="+15%"
-        />
-      </div>
-
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <DeliveryTrendsChart data={mockAnalytics.dailyStats} />
-        <PerformanceChart />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <EfficiencyChart data={mockAnalytics.dailyStats} />
-        
-        {/* Additional Stats */}
-        <Card elevated>
-          <CardHeader>
-            <h3 className="text-headline">Performance Summary</h3>
-            <p className="text-caption">Key metrics overview</p>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="text-center p-4 bg-gray-50 rounded-lg">
-                <p className="text-2xl font-bold text-primary">{mockAnalytics.totalDeliveries}</p>
-                <p className="text-caption">Total Deliveries</p>
-              </div>
-              <div className="text-center p-4 bg-gray-50 rounded-lg">
-                <p className="text-2xl font-bold text-accent">{mockAnalytics.onTimeDeliveryRate}%</p>
-                <p className="text-caption">On-Time Rate</p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Weekly Performance Chart */}
+          <Card>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-semibold text-textPrimary">Weekly Performance</h2>
+              <div className="flex items-center space-x-4 text-sm">
+                <div className="flex items-center space-x-2">
+                  <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                  <span className="text-textSecondary">Deliveries</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                  <span className="text-textSecondary">On-Time %</span>
+                </div>
               </div>
             </div>
             
+            <div className="space-y-4">
+              {weeklyData.map((day, index) => (
+                <div key={index} className="flex items-center space-x-4">
+                  <div className="w-12 text-sm font-medium text-textSecondary">{day.day}</div>
+                  <div className="flex-1 flex items-center space-x-4">
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-sm text-textSecondary">Deliveries</span>
+                        <span className="text-sm font-medium">{day.deliveries}</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                          style={{ width: `${(day.deliveries / 25) * 100}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-sm text-textSecondary">On-Time</span>
+                        <span className="text-sm font-medium">{day.onTime}%</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="bg-green-500 h-2 rounded-full transition-all duration-300"
+                          style={{ width: `${day.onTime}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          {/* Top Routes */}
+          <Card>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-semibold text-textPrimary">Top Performing Routes</h2>
+              <button className="text-sm text-primary hover:underline">View All</button>
+            </div>
+            
+            <div className="space-y-4">
+              {topRoutes.map((route, index) => (
+                <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-3 mb-2">
+                      <div className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-medium">
+                        {index + 1}
+                      </div>
+                      <div>
+                        <h3 className="font-medium text-textPrimary">{route.route}</h3>
+                        <p className="text-sm text-textSecondary">{route.deliveries} deliveries</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-sm font-medium text-textPrimary">{route.efficiency}</div>
+                    <div className="text-xs text-textSecondary">{route.avgTime} avg</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+
+        {/* Additional Analytics */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Delivery Status Breakdown */}
+          <Card>
+            <h3 className="text-lg font-semibold text-textPrimary mb-4">Delivery Status</h3>
             <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-caption">Fuel Efficiency</span>
-                <span className="font-semibold">{mockAnalytics.fuelEfficiency} L/100km</span>
+              <div className="flex items-center justify-between">
+                <span className="text-textSecondary">Completed</span>
+                <div className="flex items-center space-x-2">
+                  <div className="w-24 bg-gray-200 rounded-full h-2">
+                    <div className="bg-green-500 h-2 rounded-full" style={{ width: '92%' }}></div>
+                  </div>
+                  <span className="text-sm font-medium w-8">92%</span>
+                </div>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="text-caption">Total Distance</span>
-                <span className="font-semibold">{formatDistance(mockAnalytics.totalDistance * 1000)}</span>
+              <div className="flex items-center justify-between">
+                <span className="text-textSecondary">In Progress</span>
+                <div className="flex items-center space-x-2">
+                  <div className="w-24 bg-gray-200 rounded-full h-2">
+                    <div className="bg-blue-500 h-2 rounded-full" style={{ width: '6%' }}></div>
+                  </div>
+                  <span className="text-sm font-medium w-8">6%</span>
+                </div>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="text-caption">Active Days</span>
-                <span className="font-semibold">{mockAnalytics.dailyStats.length} days</span>
+              <div className="flex items-center justify-between">
+                <span className="text-textSecondary">Failed</span>
+                <div className="flex items-center space-x-2">
+                  <div className="w-24 bg-gray-200 rounded-full h-2">
+                    <div className="bg-red-500 h-2 rounded-full" style={{ width: '2%' }}></div>
+                  </div>
+                  <span className="text-sm font-medium w-8">2%</span>
+                </div>
               </div>
             </div>
+          </Card>
 
-            <Button className="w-full" variant="outline">
-              <Calendar className="h-4 w-4 mr-2" />
-              View Detailed Report
-            </Button>
-          </CardContent>
-        </Card>
+          {/* Cost Analysis */}
+          <Card>
+            <h3 className="text-lg font-semibold text-textPrimary mb-4">Cost Analysis</h3>
+            <div className="space-y-4">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-textSecondary">Fuel Costs</span>
+                  <span className="font-medium">$847</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="bg-blue-500 h-2 rounded-full" style={{ width: '65%' }}></div>
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-textSecondary">Maintenance</span>
+                  <span className="font-medium">$312</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="bg-green-500 h-2 rounded-full" style={{ width: '24%' }}></div>
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-textSecondary">Other</span>
+                  <span className="font-medium">$143</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="bg-orange-500 h-2 rounded-full" style={{ width: '11%' }}></div>
+                </div>
+              </div>
+              <div className="pt-2 border-t">
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-textPrimary">Total</span>
+                  <span className="font-bold text-textPrimary">$1,302</span>
+                </div>
+              </div>
+            </div>
+          </Card>
+
+          {/* Performance Insights */}
+          <Card>
+            <h3 className="text-lg font-semibold text-textPrimary mb-4">Key Insights</h3>
+            <div className="space-y-3">
+              <div className="p-3 bg-green-50 rounded-lg">
+                <div className="flex items-center space-x-2 mb-1">
+                  <TrendingUp className="h-4 w-4 text-green-600" />
+                  <span className="text-sm font-medium text-green-800">Great Performance</span>
+                </div>
+                <p className="text-xs text-green-700">On-time delivery rate improved by 5% this week</p>
+              </div>
+              <div className="p-3 bg-blue-50 rounded-lg">
+                <div className="flex items-center space-x-2 mb-1">
+                  <BarChart3 className="h-4 w-4 text-blue-600" />
+                  <span className="text-sm font-medium text-blue-800">Optimization Tip</span>
+                </div>
+                <p className="text-xs text-blue-700">Consider grouping downtown deliveries to save 15% time</p>
+              </div>
+              <div className="p-3 bg-yellow-50 rounded-lg">
+                <div className="flex items-center space-x-2 mb-1">
+                  <Clock className="h-4 w-4 text-yellow-600" />
+                  <span className="text-sm font-medium text-yellow-800">Time Savings</span>
+                </div>
+                <p className="text-xs text-yellow-700">Route optimization saved 2.3 hours this week</p>
+              </div>
+            </div>
+          </Card>
+        </div>
       </div>
-    </div>
+    </Layout>
   )
 }
+
+export default Analytics
